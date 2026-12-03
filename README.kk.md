@@ -40,14 +40,14 @@ Maven:
 <dependency>
   <groupId>kz.tungo</groupId>
   <artifactId>tungo-sdk</artifactId>
-  <version>2.0.0</version> <!-- x-release-version -->
+  <version>2.0.1</version> <!-- x-release-version -->
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("kz.tungo:tungo-sdk:2.0.0") // x-release-version
+implementation("kz.tungo:tungo-sdk:2.0.1") // x-release-version
 ```
 
 Автоматты модуль атауы — `kz.tungo.sdk`. Осы README-дің коды [`examples/`](https://github.com/TungoAI/tungo-sdk-java/blob/main/examples) каталогында орналасқан, оны тестілер жиыны компиляциялап, іске қосады.
@@ -89,7 +89,8 @@ TungoClient client = TungoClient.builder()
     .apiKey(System.getenv("TUNGO_API_KEY"))
     .baseUrl("https://api.tungo.kz")
     .webhookSecret(System.getenv("TUNGO_WEBHOOK_SECRET"))
-    .timeout(Duration.ofSeconds(30))
+    .timeout(Duration.ofSeconds(30))     // ordinary requests; default 60 s
+    .chatTimeout(Duration.ofMinutes(5))  // a non-streaming chat turn; default 600 s
     .maxRetries(3)
     .defaultHeader("X-App", "ledger-sync")
     .httpClient(myHttpClient) // optional: your own java.net.http.HttpClient (proxy, TLS, ...)
@@ -155,7 +156,7 @@ try {
 // Defaults: 2 retries (3 attempts), 60 s per request, 600 s for a non-streaming chat turn.
 TungoClient client = TungoClient.builder()
     .maxRetries(5)
-    .timeout(Duration.ofSeconds(20))
+    .timeout(Duration.ofSeconds(20)) // not for a chat turn: it keeps chatTimeout, a cut turn goes on and is charged
     .build();
 
 ChatTurnResult turn = client.ask("co_...", "Проверь выписку", RequestOptions.builder()
@@ -367,7 +368,7 @@ Tungo платформасы API-інің келісімшартынан жас�
 
 ## Нұсқалар және қолдау
 
-Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-java/blob/main/CHANGELOG.md) келтіріледі. Бұл README 2.0.0 нұсқасын сипаттайды.
+Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-java/blob/main/CHANGELOG.md) келтіріледі. Бұл README 2.0.1 нұсқасын сипаттайды.
 
 Сұрақтар мен мәселелер бойынша [Tungo жеке кабинетіндегі](https://app.tungo.kz) қолдау қызметіне жүгініңіз. Код API келісімшартынан генератормен жасалады, ал жасалған файлға енгізілген түзету келесі генерация кезінде өшіріледі, сондықтан pull request жібермей, қажетті өзгерісті өтінішіңізде сипаттаңыз. Осалдық туралы [қауіпсіздік саясаты](https://github.com/TungoAI/tungo-sdk-java/blob/main/SECURITY.md) бойынша хабарлаңыз.
 

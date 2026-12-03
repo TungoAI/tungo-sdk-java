@@ -493,10 +493,11 @@ public final class HttpEngine implements AutoCloseable {
             timeout = opts.streamIdleTimeout().orElse(config.streamIdleTimeout);
         } else if (opts.timeout().isPresent()) {
             timeout = opts.timeout().get();
-        } else if (config.timeout != null) {
-            timeout = config.timeout;
+        } else if (spec.longRunning) {
+            // The client's timeout is for ordinary requests: a chat turn has its own.
+            timeout = config.chatTimeout != null ? config.chatTimeout : ClientConfig.DEFAULT_LONG_TIMEOUT;
         } else {
-            timeout = spec.longRunning ? ClientConfig.DEFAULT_LONG_TIMEOUT : ClientConfig.DEFAULT_TIMEOUT;
+            timeout = config.timeout != null ? config.timeout : ClientConfig.DEFAULT_TIMEOUT;
         }
         URI uri;
         try {

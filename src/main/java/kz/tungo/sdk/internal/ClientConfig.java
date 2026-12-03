@@ -29,8 +29,10 @@ public final class ClientConfig {
     public final String baseUrl;
     /** Webhook signing secret, null when not configured. */
     public final String webhookSecret;
-    /** Request timeout set on the client, null for the defaults. */
+    /** Request timeout set on the client for ordinary requests, null for the default. */
     public final Duration timeout;
+    /** Timeout of a non-streaming chat turn set on the client, null for the default. */
+    public final Duration chatTimeout;
     /** Connect timeout of the built-in HTTP client. */
     public final Duration connectTimeout;
     /** Longest pause without bytes on a stream. */
@@ -54,7 +56,8 @@ public final class ClientConfig {
      * @param apiKey API key, may be null
      * @param baseUrl base URL without a trailing slash
      * @param webhookSecret webhook secret, may be null
-     * @param timeout request timeout, null for the defaults
+     * @param timeout timeout of an ordinary request, null for the default
+     * @param chatTimeout timeout of a non-streaming chat turn, null for the default
      * @param connectTimeout connect timeout of the built-in HTTP client
      * @param streamIdleTimeout stream idle timeout
      * @param maxRetries maximum number of retries
@@ -64,13 +67,14 @@ public final class ClientConfig {
      * @param asyncMaxThreads largest number of threads of the built-in async pool
      * @param clock the clock
      */
-    public ClientConfig(String apiKey, String baseUrl, String webhookSecret, Duration timeout, Duration connectTimeout,
-        Duration streamIdleTimeout, int maxRetries, Map<String, String> defaultHeaders, HttpClient httpClient,
+    public ClientConfig(String apiKey, String baseUrl, String webhookSecret, Duration timeout, Duration chatTimeout,
+        Duration connectTimeout, Duration streamIdleTimeout, int maxRetries, Map<String, String> defaultHeaders, HttpClient httpClient,
         Executor asyncExecutor, int asyncMaxThreads, Clock clock) {
         this.apiKey = apiKey;
         this.baseUrl = baseUrl;
         this.webhookSecret = webhookSecret;
         this.timeout = timeout;
+        this.chatTimeout = chatTimeout;
         this.connectTimeout = connectTimeout;
         this.streamIdleTimeout = streamIdleTimeout;
         this.maxRetries = maxRetries;

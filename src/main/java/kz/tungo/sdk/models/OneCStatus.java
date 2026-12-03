@@ -10,9 +10,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import kz.tungo.sdk.JsonNullable;
 import kz.tungo.sdk.internal.Internal;
 import kz.tungo.sdk.internal.Json;
 
@@ -26,6 +28,18 @@ public final class OneCStatus {
     @JsonProperty("connected")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private final Boolean connected;
+
+    @JsonProperty("connector")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private final JsonNullable<OneCStatusConnector> connector;
+
+    @JsonProperty("extension_logins")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private final List<OneCStatusExtensionLoginItem> extensionLogins;
+
+    @JsonProperty("fallback_ready")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private final Boolean fallbackReady;
 
     @JsonProperty("gateway")
     @JsonInclude(JsonInclude.Include.ALWAYS)
@@ -44,10 +58,16 @@ public final class OneCStatus {
     @JsonCreator
     private OneCStatus(
         @JsonProperty("connected") Boolean connected,
+        @JsonProperty("connector") JsonNullable<OneCStatusConnector> connector,
+        @JsonProperty("extension_logins") List<OneCStatusExtensionLoginItem> extensionLogins,
+        @JsonProperty("fallback_ready") Boolean fallbackReady,
         @JsonProperty("gateway") OneCGateway gateway,
         @JsonProperty("last_check") OneCStatusLastCheck lastCheck,
         @JsonProperty("updated_at") String updatedAt) {
         this.connected = connected;
+        this.connector = connector != null ? connector : JsonNullable.undefined();
+        this.extensionLogins = Internal.list(extensionLogins);
+        this.fallbackReady = fallbackReady;
         this.gateway = gateway;
         this.lastCheck = lastCheck;
         this.updatedAt = updatedAt;
@@ -78,6 +98,39 @@ public final class OneCStatus {
      */
     public Boolean connected() {
         return connected;
+    }
+
+    /**
+     * Действующая программа Tungo Connector компании; null — не привязана. Только сессии кабинета, по
+     * ключу API поля нет
+     *
+     * @return the value, an explicit null, or undefined when the property is absent
+     */
+    public JsonNullable<OneCStatusConnector> connector() {
+        return connector;
+    }
+
+    /**
+     * Только сессии кабинета, по ключу API поля нет. Действующие входы расширения Tungo в базе
+     * подключения (свежие первыми): через программу — в той же базе, что за программой
+     * (ИдентификаторИнформационнойБазы и метка места); через расширение — в выбранной базе; иначе — с
+     * тем же base_uid. Пусто — таких нет или база неизвестна
+     *
+     * @return the value, or empty when it is absent or null
+     */
+    public Optional<List<OneCStatusExtensionLoginItem>> extensionLogins() {
+        return Optional.ofNullable(extensionLogins);
+    }
+
+    /**
+     * Только сессии кабинета, по ключу API поля нет. Через программу: есть свежий вход расширения в
+     * той же базе — пока программа не на связи, чат и одобрение того человека пойдут через расширение.
+     * Иначе false
+     *
+     * @return the value, or empty when it is absent or null
+     */
+    public Optional<Boolean> fallbackReady() {
+        return Optional.ofNullable(fallbackReady);
     }
 
     /**
@@ -136,6 +189,9 @@ public final class OneCStatus {
         OneCStatus other = (OneCStatus) o;
         return additionalProperties.equals(other.additionalProperties)
             && Objects.equals(connected, other.connected)
+            && Objects.equals(connector, other.connector)
+            && Objects.equals(extensionLogins, other.extensionLogins)
+            && Objects.equals(fallbackReady, other.fallbackReady)
             && Objects.equals(gateway, other.gateway)
             && Objects.equals(lastCheck, other.lastCheck)
             && Objects.equals(updatedAt, other.updatedAt);
@@ -143,7 +199,7 @@ public final class OneCStatus {
 
     @Override
     public int hashCode() {
-        return Objects.hash(additionalProperties, connected, gateway, lastCheck, updatedAt);
+        return Objects.hash(additionalProperties, connected, connector, extensionLogins, fallbackReady, gateway, lastCheck, updatedAt);
     }
 
     @Override
@@ -154,6 +210,9 @@ public final class OneCStatus {
     /** Builder of {@link OneCStatus}. */
     public static final class Builder {
         private Boolean connected;
+        private JsonNullable<OneCStatusConnector> connector = JsonNullable.undefined();
+        private List<OneCStatusExtensionLoginItem> extensionLogins;
+        private Boolean fallbackReady;
         private OneCGateway gateway;
         private OneCStatusLastCheck lastCheck;
         private String updatedAt;
@@ -164,6 +223,9 @@ public final class OneCStatus {
 
         private Builder(OneCStatus source) {
             this.connected = source.connected;
+            this.connector = source.connector;
+            this.extensionLogins = source.extensionLogins;
+            this.fallbackReady = source.fallbackReady;
             this.gateway = source.gateway;
             this.lastCheck = source.lastCheck;
             this.updatedAt = source.updatedAt;
@@ -178,6 +240,58 @@ public final class OneCStatus {
          */
         public Builder connected(Boolean connected) {
             this.connected = connected;
+            return this;
+        }
+
+        /**
+         * Действующая программа Tungo Connector компании; null — не привязана. Только сессии кабинета,
+         * по ключу API поля нет
+         *
+         * @param connector the value; null sends an explicit JSON null
+         * @return this builder
+         */
+        public Builder connector(OneCStatusConnector connector) {
+            this.connector = JsonNullable.of(connector);
+            return this;
+        }
+
+        /**
+         * Действующая программа Tungo Connector компании; null — не привязана. Только сессии кабинета,
+         * по ключу API поля нет
+         *
+         * @param connector the value, <code>JsonNullable.ofNull()</code> or
+         *     <code>JsonNullable.undefined()</code>
+         * @return this builder
+         */
+        public Builder connector(JsonNullable<OneCStatusConnector> connector) {
+            this.connector = connector != null ? connector : JsonNullable.undefined();
+            return this;
+        }
+
+        /**
+         * Только сессии кабинета, по ключу API поля нет. Действующие входы расширения Tungo в базе
+         * подключения (свежие первыми): через программу — в той же базе, что за программой
+         * (ИдентификаторИнформационнойБазы и метка места); через расширение — в выбранной базе; иначе
+         * — с тем же base_uid. Пусто — таких нет или база неизвестна
+         *
+         * @param extensionLogins the value; null leaves the property out
+         * @return this builder
+         */
+        public Builder extensionLogins(List<OneCStatusExtensionLoginItem> extensionLogins) {
+            this.extensionLogins = extensionLogins;
+            return this;
+        }
+
+        /**
+         * Только сессии кабинета, по ключу API поля нет. Через программу: есть свежий вход расширения
+         * в той же базе — пока программа не на связи, чат и одобрение того человека пойдут через
+         * расширение. Иначе false
+         *
+         * @param fallbackReady the value; null leaves the property out
+         * @return this builder
+         */
+        public Builder fallbackReady(Boolean fallbackReady) {
+            this.fallbackReady = fallbackReady;
             return this;
         }
 
@@ -238,6 +352,9 @@ public final class OneCStatus {
         public OneCStatus build() {
             OneCStatus built = new OneCStatus(
                 Internal.required(connected, "connected"),
+                connector,
+                extensionLogins,
+                fallbackReady,
                 gateway,
                 lastCheck,
                 updatedAt);

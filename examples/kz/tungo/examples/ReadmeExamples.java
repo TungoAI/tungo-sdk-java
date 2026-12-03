@@ -93,7 +93,8 @@ public final class ReadmeExamples {
             .apiKey(System.getenv("TUNGO_API_KEY"))
             .baseUrl("https://api.tungo.kz")
             .webhookSecret(System.getenv("TUNGO_WEBHOOK_SECRET"))
-            .timeout(Duration.ofSeconds(30))
+            .timeout(Duration.ofSeconds(30))     // ordinary requests; default 60 s
+            .chatTimeout(Duration.ofMinutes(5))  // a non-streaming chat turn; default 600 s
             .maxRetries(3)
             .defaultHeader("X-App", "ledger-sync")
             .httpClient(myHttpClient) // optional: your own java.net.http.HttpClient (proxy, TLS, ...)
@@ -157,7 +158,7 @@ public final class ReadmeExamples {
         // Defaults: 2 retries (3 attempts), 60 s per request, 600 s for a non-streaming chat turn.
         TungoClient client = TungoClient.builder()
             .maxRetries(5)
-            .timeout(Duration.ofSeconds(20))
+            .timeout(Duration.ofSeconds(20)) // not for a chat turn: it keeps chatTimeout, a cut turn goes on and is charged
             .build();
         // [/retries]
         return client;

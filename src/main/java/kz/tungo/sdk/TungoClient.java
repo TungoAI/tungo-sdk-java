@@ -492,6 +492,7 @@ public final class TungoClient implements AutoCloseable {
         private String baseUrl;
         private String webhookSecret;
         private Duration timeout;
+        private Duration chatTimeout;
         private Duration connectTimeout = ClientConfig.DEFAULT_CONNECT_TIMEOUT;
         private Duration streamIdleTimeout = ClientConfig.DEFAULT_STREAM_IDLE_TIMEOUT;
         private int maxRetries = ClientConfig.DEFAULT_MAX_RETRIES;
@@ -541,14 +542,28 @@ public final class TungoClient implements AutoCloseable {
         }
 
         /**
-         * Sets the timeout of every non-streaming request, covering the whole request including
-         * reading the body. The default is 60 s, and 600 s for non-streaming chat turns.
+         * Sets the timeout of every non-streaming request except a chat turn, covering the whole
+         * request including reading the body. The default is 60 s. A non-streaming chat turn has
+         * its own timeout: {@link #chatTimeout}.
          *
          * @param timeout a positive duration
          * @return this builder
          */
         public Builder timeout(Duration timeout) {
             this.timeout = positive(timeout, "timeout");
+            return this;
+        }
+
+        /**
+         * Sets the timeout of a non-streaming chat turn ({@code chat().create}, {@code chat().answer},
+         * {@code ask}), which waits for the whole answer. The default is 600 s. Keep it longer than a
+         * turn may take: a cut turn goes on and is charged on the server.
+         *
+         * @param chatTimeout a positive duration
+         * @return this builder
+         */
+        public Builder chatTimeout(Duration chatTimeout) {
+            this.chatTimeout = positive(chatTimeout, "chatTimeout");
             return this;
         }
 
@@ -711,7 +726,7 @@ public final class TungoClient implements AutoCloseable {
                 || uri.getRawQuery() != null || uri.getRawFragment() != null) {
                 throw new ConfigException("The base URL must be an absolute http or https URL without a query: " + url);
             }
-            return new TungoClient(new ClientConfig(key, url, secret, timeout, connectTimeout, streamIdleTimeout, maxRetries,
+            return new TungoClient(new ClientConfig(key, url, secret, timeout, chatTimeout, connectTimeout, streamIdleTimeout, maxRetries,
                 Collections.unmodifiableMap(new LinkedHashMap<>(defaultHeaders)), httpClient, asyncExecutor, asyncMaxThreads, clock));
         }
 

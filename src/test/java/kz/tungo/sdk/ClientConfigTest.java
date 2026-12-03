@@ -113,6 +113,7 @@ class ClientConfigTest {
                 () -> TungoClient.builder().environment(name -> null).apiKey("k").baseUrl(bad).build(), bad);
         }
         assertThrows(IllegalArgumentException.class, () -> TungoClient.builder().timeout(Duration.ZERO));
+        assertThrows(IllegalArgumentException.class, () -> TungoClient.builder().chatTimeout(Duration.ZERO));
         assertThrows(IllegalArgumentException.class, () -> TungoClient.builder().maxRetries(-1));
     }
 

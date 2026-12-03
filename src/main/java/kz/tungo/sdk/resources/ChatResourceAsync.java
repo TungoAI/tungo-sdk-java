@@ -369,6 +369,7 @@ public final class ChatResourceAsync {
      * @param companyId id компании, co_… — из GET /v1/companies
      * @param upload id загрузки (upl_…)
      * @param n Номер части с 0
+     * @param body the bytes of the body, sent as they are (<code>application/octet-stream</code>)
      * @param options per-request options; may be null
      * @return a future of decoded body with the response details (status, headers, request id, rate
      *     limit); it fails with the exceptions of the blocking call
@@ -377,8 +378,9 @@ public final class ChatResourceAsync {
         String companyId,
         String upload,
         String n,
+        byte[] body,
         RequestOptions options) {
-        return engine.async(() -> sync.putUploadPartWithResponse(companyId, upload, n, options));
+        return engine.async(() -> sync.putUploadPartWithResponse(companyId, upload, n, body, options));
     }
 
     /**
@@ -390,6 +392,7 @@ public final class ChatResourceAsync {
      * @param companyId id компании, co_… — из GET /v1/companies
      * @param upload id загрузки (upl_…)
      * @param n Номер части с 0
+     * @param body the bytes of the body, sent as they are (<code>application/octet-stream</code>)
      * @param options per-request options; may be null
      * @return a future of decoded response; it fails with the exceptions of the blocking call
      */
@@ -397,8 +400,9 @@ public final class ChatResourceAsync {
         String companyId,
         String upload,
         String n,
+        byte[] body,
         RequestOptions options) {
-        return engine.async(() -> sync.putUploadPart(companyId, upload, n, options));
+        return engine.async(() -> sync.putUploadPart(companyId, upload, n, body, options));
     }
 
     /**
@@ -410,10 +414,11 @@ public final class ChatResourceAsync {
      * @param companyId id компании, co_… — из GET /v1/companies
      * @param upload id загрузки (upl_…)
      * @param n Номер части с 0
+     * @param body the bytes of the body, sent as they are (<code>application/octet-stream</code>)
      * @return a future of decoded response; it fails with the exceptions of the blocking call
      */
-    public CompletableFuture<ChatUploadPart> putUploadPart(String companyId, String upload, String n) {
-        return engine.async(() -> sync.putUploadPart(companyId, upload, n));
+    public CompletableFuture<ChatUploadPart> putUploadPart(String companyId, String upload, String n, byte[] body) {
+        return engine.async(() -> sync.putUploadPart(companyId, upload, n, body));
     }
 
     /**

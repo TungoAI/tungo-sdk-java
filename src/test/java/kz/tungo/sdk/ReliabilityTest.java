@@ -268,6 +268,31 @@ class ReliabilityTest {
         }
     }
 
+    // A client timeout meant for ordinary requests must not cut a chat turn: the retry would get
+    // 409 idempotency_in_progress while the turn goes on and is charged.
+    @Test
+    void theClientTimeoutDoesNotCutAChatTurn() {
+        try (MockServer server = new MockServer();
+            TungoClient client = TestSupport.builder(server).timeout(Duration.ofMillis(100)).build()) {
+            server.enqueue((request, exchange) -> {
+                exchange.clientClosed(500);
+                exchange.json(200, TURN);
+            });
+            assertEquals("ok", client.chat().create("co_1", message()).answer());
+            assertEquals(1, server.requestCount());
+
+            // A timeout given to the call still bounds a chat turn.
+            server.enqueue((request, exchange) -> exchange.clientClosed(10_000));
+            assertThrows(TungoTimeoutException.class, () -> client.chat().create("co_1", message(),
+                RequestOptions.builder().timeout(Duration.ofMillis(100)).maxRetries(0).build()));
+        }
+        try (MockServer server = new MockServer();
+            TungoClient client = TestSupport.builder(server).chatTimeout(Duration.ofMillis(100)).maxRetries(0).build()) {
+            server.always((request, exchange) -> exchange.clientClosed(10_000));
+            assertThrows(TungoTimeoutException.class, () -> client.chat().create("co_1", message()));
+        }
+    }
+
     @Test
     void timeoutsAreRetriedForSafeRequests() {
         try (MockServer server = new MockServer();

@@ -52,6 +52,10 @@ public final class ProposalHeader {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private final String entitySet;
 
+    @JsonProperty("identity_document")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private final String identityDocument;
+
     @JsonProperty("net")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private final Money net;
@@ -67,6 +71,14 @@ public final class ProposalHeader {
     @JsonProperty("prices_include_vat")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private final Boolean pricesIncludeVat;
+
+    @JsonProperty("print_name")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private final String printName;
+
+    @JsonProperty("row_parties")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private final List<ProposalRowParty> rowParties;
 
     @JsonProperty("total")
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -87,10 +99,13 @@ public final class ProposalHeader {
         @JsonProperty("date") String date,
         @JsonProperty("document_title") String documentTitle,
         @JsonProperty("entity_set") String entitySet,
+        @JsonProperty("identity_document") String identityDocument,
         @JsonProperty("net") Money net,
         @JsonProperty("organization") ProposalParty organization,
         @JsonProperty("payment_purpose") String paymentPurpose,
         @JsonProperty("prices_include_vat") Boolean pricesIncludeVat,
+        @JsonProperty("print_name") String printName,
+        @JsonProperty("row_parties") List<ProposalRowParty> rowParties,
         @JsonProperty("total") Money total,
         @JsonProperty("vat") Money vat) {
         this.accounts = Internal.requiredList(accounts, "accounts");
@@ -100,10 +115,13 @@ public final class ProposalHeader {
         this.date = date;
         this.documentTitle = documentTitle;
         this.entitySet = entitySet;
+        this.identityDocument = identityDocument;
         this.net = net;
         this.organization = organization;
         this.paymentPurpose = paymentPurpose;
         this.pricesIncludeVat = pricesIncludeVat;
+        this.printName = printName;
+        this.rowParties = Internal.list(rowParties);
         this.total = total;
         this.vat = vat;
     }
@@ -191,6 +209,15 @@ public final class ProposalHeader {
     }
 
     /**
+     * «По документу» расходного кассового ордера: удостоверение личности получателя
+     *
+     * @return the value, or empty when it is absent or null
+     */
+    public Optional<String> identityDocument() {
+        return Optional.ofNullable(identityDocument);
+    }
+
+    /**
      * The <code>net</code> property.
      *
      * @return the value; null only if the API omitted this required property
@@ -224,6 +251,26 @@ public final class ProposalHeader {
      */
     public Optional<Boolean> pricesIncludeVat() {
         return Optional.ofNullable(pricesIncludeVat);
+    }
+
+    /**
+     * «Выдать» расходного или «Принято от» приходного кассового ордера — имя, которое печатается в
+     * ордере и по которому кассир выдаёт деньги
+     *
+     * @return the value, or empty when it is absent or null
+     */
+    public Optional<String> printName() {
+        return Optional.ofNullable(printName);
+    }
+
+    /**
+     * Стороны из строк табличных частей (кроме товаров и услуг): подотчётники платёжки, поставщики
+     * авансового отчёта
+     *
+     * @return the value, or empty when it is absent or null
+     */
+    public Optional<List<ProposalRowParty>> rowParties() {
+        return Optional.ofNullable(rowParties);
     }
 
     /**
@@ -276,17 +323,20 @@ public final class ProposalHeader {
             && Objects.equals(date, other.date)
             && Objects.equals(documentTitle, other.documentTitle)
             && Objects.equals(entitySet, other.entitySet)
+            && Objects.equals(identityDocument, other.identityDocument)
             && Objects.equals(net, other.net)
             && Objects.equals(organization, other.organization)
             && Objects.equals(paymentPurpose, other.paymentPurpose)
             && Objects.equals(pricesIncludeVat, other.pricesIncludeVat)
+            && Objects.equals(printName, other.printName)
+            && Objects.equals(rowParties, other.rowParties)
             && Objects.equals(total, other.total)
             && Objects.equals(vat, other.vat);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(additionalProperties, accounts, comment, contract, counterparty, date, documentTitle, entitySet, net, organization, paymentPurpose, pricesIncludeVat, total, vat);
+        return Objects.hash(additionalProperties, accounts, comment, contract, counterparty, date, documentTitle, entitySet, identityDocument, net, organization, paymentPurpose, pricesIncludeVat, printName, rowParties, total, vat);
     }
 
     @Override
@@ -303,10 +353,13 @@ public final class ProposalHeader {
         private String date;
         private String documentTitle;
         private String entitySet;
+        private String identityDocument;
         private Money net;
         private ProposalParty organization;
         private String paymentPurpose;
         private Boolean pricesIncludeVat;
+        private String printName;
+        private List<ProposalRowParty> rowParties;
         private Money total;
         private Money vat;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
@@ -322,10 +375,13 @@ public final class ProposalHeader {
             this.date = source.date;
             this.documentTitle = source.documentTitle;
             this.entitySet = source.entitySet;
+            this.identityDocument = source.identityDocument;
             this.net = source.net;
             this.organization = source.organization;
             this.paymentPurpose = source.paymentPurpose;
             this.pricesIncludeVat = source.pricesIncludeVat;
+            this.printName = source.printName;
+            this.rowParties = source.rowParties;
             this.total = source.total;
             this.vat = source.vat;
             this.additionalProperties.putAll(source.additionalProperties);
@@ -411,6 +467,17 @@ public final class ProposalHeader {
         }
 
         /**
+         * «По документу» расходного кассового ордера: удостоверение личности получателя
+         *
+         * @param identityDocument the value; null leaves the property out
+         * @return this builder
+         */
+        public Builder identityDocument(String identityDocument) {
+            this.identityDocument = identityDocument;
+            return this;
+        }
+
+        /**
          * The <code>net</code> property.
          *
          * @param net the value (required)
@@ -452,6 +519,30 @@ public final class ProposalHeader {
          */
         public Builder pricesIncludeVat(Boolean pricesIncludeVat) {
             this.pricesIncludeVat = pricesIncludeVat;
+            return this;
+        }
+
+        /**
+         * «Выдать» расходного или «Принято от» приходного кассового ордера — имя, которое печатается в
+         * ордере и по которому кассир выдаёт деньги
+         *
+         * @param printName the value; null leaves the property out
+         * @return this builder
+         */
+        public Builder printName(String printName) {
+            this.printName = printName;
+            return this;
+        }
+
+        /**
+         * Стороны из строк табличных частей (кроме товаров и услуг): подотчётники платёжки, поставщики
+         * авансового отчёта
+         *
+         * @param rowParties the value; null leaves the property out
+         * @return this builder
+         */
+        public Builder rowParties(List<ProposalRowParty> rowParties) {
+            this.rowParties = rowParties;
             return this;
         }
 
@@ -504,10 +595,13 @@ public final class ProposalHeader {
                 Internal.required(date, "date"),
                 Internal.required(documentTitle, "document_title"),
                 Internal.required(entitySet, "entity_set"),
+                identityDocument,
                 Internal.required(net, "net"),
                 organization,
                 paymentPurpose,
                 pricesIncludeVat,
+                printName,
+                rowParties,
                 Internal.required(total, "total"),
                 Internal.required(vat, "vat"));
             built.additionalProperties.putAll(additionalProperties);

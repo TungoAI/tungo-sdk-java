@@ -441,6 +441,7 @@ public final class ChatResource {
      * @param companyId id компании, co_… — из GET /v1/companies
      * @param upload id загрузки (upl_…)
      * @param n Номер части с 0
+     * @param body the bytes of the body, sent as they are (<code>application/octet-stream</code>)
      * @param options per-request options; may be null
      * @return the decoded body with the response details (status, headers, request id, rate limit)
      */
@@ -448,8 +449,9 @@ public final class ChatResource {
         String companyId,
         String upload,
         String n,
+        byte[] body,
         RequestOptions options) {
-        return engine.execute(putUploadPartRequest(companyId, upload, n), options, ChatUploadPart.class);
+        return engine.execute(putUploadPartRequest(companyId, upload, n, body), options, ChatUploadPart.class);
     }
 
     /**
@@ -461,11 +463,17 @@ public final class ChatResource {
      * @param companyId id компании, co_… — из GET /v1/companies
      * @param upload id загрузки (upl_…)
      * @param n Номер части с 0
+     * @param body the bytes of the body, sent as they are (<code>application/octet-stream</code>)
      * @param options per-request options; may be null
      * @return the decoded response
      */
-    public ChatUploadPart putUploadPart(String companyId, String upload, String n, RequestOptions options) {
-        return putUploadPartWithResponse(companyId, upload, n, options).body();
+    public ChatUploadPart putUploadPart(
+        String companyId,
+        String upload,
+        String n,
+        byte[] body,
+        RequestOptions options) {
+        return putUploadPartWithResponse(companyId, upload, n, body, options).body();
     }
 
     /**
@@ -477,10 +485,11 @@ public final class ChatResource {
      * @param companyId id компании, co_… — из GET /v1/companies
      * @param upload id загрузки (upl_…)
      * @param n Номер части с 0
+     * @param body the bytes of the body, sent as they are (<code>application/octet-stream</code>)
      * @return the decoded response
      */
-    public ChatUploadPart putUploadPart(String companyId, String upload, String n) {
-        return putUploadPart(companyId, upload, n, RequestOptions.none());
+    public ChatUploadPart putUploadPart(String companyId, String upload, String n, byte[] body) {
+        return putUploadPart(companyId, upload, n, body, RequestOptions.none());
     }
 
     /**
@@ -852,8 +861,9 @@ public final class ChatResource {
         return RequestSpec.of("DELETE", "/v1/companies/{co}/chat/uploads/{upload}", "/v1/companies/" + PathSegments.encode("companyId", companyId) + "/chat/uploads/" + PathSegments.encode("upload", upload));
     }
 
-    private static RequestSpec putUploadPartRequest(String companyId, String upload, String n) {
-        return RequestSpec.of("PUT", "/v1/companies/{co}/chat/uploads/{upload}/parts/{n}", "/v1/companies/" + PathSegments.encode("companyId", companyId) + "/chat/uploads/" + PathSegments.encode("upload", upload) + "/parts/" + PathSegments.encode("n", n));
+    private static RequestSpec putUploadPartRequest(String companyId, String upload, String n, byte[] body) {
+        return RequestSpec.of("PUT", "/v1/companies/{co}/chat/uploads/{upload}/parts/{n}", "/v1/companies/" + PathSegments.encode("companyId", companyId) + "/chat/uploads/" + PathSegments.encode("upload", upload) + "/parts/" + PathSegments.encode("n", n))
+            .rawBody(Objects.requireNonNull(body, "body"), "application/octet-stream");
     }
 
     private static RequestSpec getRequest(String companyId, String id) {

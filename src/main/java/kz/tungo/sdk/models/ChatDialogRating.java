@@ -31,6 +31,10 @@ public final class ChatDialogRating {
     @JsonInclude(JsonInclude.Include.ALWAYS)
     private final String comment;
 
+    @JsonProperty("reason")
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private final String reason;
+
     @JsonProperty("score")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private final Integer score;
@@ -41,9 +45,11 @@ public final class ChatDialogRating {
     private ChatDialogRating(
         @JsonProperty("at") String at,
         @JsonProperty("comment") String comment,
+        @JsonProperty("reason") String reason,
         @JsonProperty("score") Integer score) {
         this.at = at;
         this.comment = comment;
+        this.reason = reason;
         this.score = score;
     }
 
@@ -84,6 +90,16 @@ public final class ChatDialogRating {
     }
 
     /**
+     * Что было не так — ключ причины из GET …/chat/rating-options (только у оценки 1–3); null — не
+     * указано
+     *
+     * @return the value, or empty when it is absent or null
+     */
+    public Optional<String> reason() {
+        return Optional.ofNullable(reason);
+    }
+
+    /**
      * Оценка разговора: от 1 (плохо) до 5 (отлично)
      *
      * @return the value; null only if the API omitted this required property
@@ -119,12 +135,13 @@ public final class ChatDialogRating {
         return additionalProperties.equals(other.additionalProperties)
             && Objects.equals(at, other.at)
             && Objects.equals(comment, other.comment)
+            && Objects.equals(reason, other.reason)
             && Objects.equals(score, other.score);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(additionalProperties, at, comment, score);
+        return Objects.hash(additionalProperties, at, comment, reason, score);
     }
 
     @Override
@@ -136,6 +153,7 @@ public final class ChatDialogRating {
     public static final class Builder {
         private String at;
         private String comment;
+        private String reason;
         private Integer score;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -145,6 +163,7 @@ public final class ChatDialogRating {
         private Builder(ChatDialogRating source) {
             this.at = source.at;
             this.comment = source.comment;
+            this.reason = source.reason;
             this.score = source.score;
             this.additionalProperties.putAll(source.additionalProperties);
         }
@@ -168,6 +187,18 @@ public final class ChatDialogRating {
          */
         public Builder comment(String comment) {
             this.comment = comment;
+            return this;
+        }
+
+        /**
+         * Что было не так — ключ причины из GET …/chat/rating-options (только у оценки 1–3); null — не
+         * указано
+         *
+         * @param reason the value; null sends an explicit JSON null
+         * @return this builder
+         */
+        public Builder reason(String reason) {
+            this.reason = reason;
             return this;
         }
 
@@ -204,6 +235,7 @@ public final class ChatDialogRating {
             ChatDialogRating built = new ChatDialogRating(
                 Internal.required(at, "at"),
                 comment,
+                reason,
                 Internal.required(score, "score"));
             built.additionalProperties.putAll(additionalProperties);
             return built;

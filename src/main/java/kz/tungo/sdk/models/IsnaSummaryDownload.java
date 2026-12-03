@@ -68,7 +68,7 @@ public final class IsnaSummaryDownload {
     }
 
     /**
-     * Адрес экрана формы в приложении Tungo (/reporting/form?form=…&amp;period=…)
+     * Адрес экрана формы в приложении Tungo (/c/co_…/reporting/form?form=…&amp;period=…)
      *
      * @return the value; null only if the API omitted this required property
      */
@@ -142,7 +142,7 @@ public final class IsnaSummaryDownload {
         }
 
         /**
-         * Адрес экрана формы в приложении Tungo (/reporting/form?form=…&amp;period=…)
+         * Адрес экрана формы в приложении Tungo (/c/co_…/reporting/form?form=…&amp;period=…)
          *
          * @param screen the value (required)
          * @return this builder

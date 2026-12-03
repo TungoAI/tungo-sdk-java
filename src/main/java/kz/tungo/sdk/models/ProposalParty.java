@@ -27,6 +27,10 @@ public final class ProposalParty {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private final String bin;
 
+    @JsonProperty("kind")
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private final ProposalPartyKind kind;
+
     @JsonProperty("name")
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private final String name;
@@ -40,9 +44,11 @@ public final class ProposalParty {
     @JsonCreator
     private ProposalParty(
         @JsonProperty("bin") String bin,
+        @JsonProperty("kind") ProposalPartyKind kind,
         @JsonProperty("name") String name,
         @JsonProperty("ref") String ref) {
         this.bin = bin;
+        this.kind = kind;
         this.name = name;
         this.ref = ref;
     }
@@ -72,6 +78,16 @@ public final class ProposalParty {
      */
     public Optional<String> bin() {
         return Optional.ofNullable(bin);
+    }
+
+    /**
+     * counterparty — контрагент; individual — физическое лицо (подотчётник, работник), имя тогда
+     * «Физическое лицо не найдено в 1С», если его нет. Нет — своя организация
+     *
+     * @return the value, or empty when it is absent or null
+     */
+    public Optional<ProposalPartyKind> kind() {
+        return Optional.ofNullable(kind);
     }
 
     /**
@@ -119,13 +135,14 @@ public final class ProposalParty {
         ProposalParty other = (ProposalParty) o;
         return additionalProperties.equals(other.additionalProperties)
             && Objects.equals(bin, other.bin)
+            && Objects.equals(kind, other.kind)
             && Objects.equals(name, other.name)
             && Objects.equals(ref, other.ref);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(additionalProperties, bin, name, ref);
+        return Objects.hash(additionalProperties, bin, kind, name, ref);
     }
 
     @Override
@@ -136,6 +153,7 @@ public final class ProposalParty {
     /** Builder of {@link ProposalParty}. */
     public static final class Builder {
         private String bin;
+        private ProposalPartyKind kind;
         private String name;
         private String ref;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
@@ -145,6 +163,7 @@ public final class ProposalParty {
 
         private Builder(ProposalParty source) {
             this.bin = source.bin;
+            this.kind = source.kind;
             this.name = source.name;
             this.ref = source.ref;
             this.additionalProperties.putAll(source.additionalProperties);
@@ -158,6 +177,18 @@ public final class ProposalParty {
          */
         public Builder bin(String bin) {
             this.bin = bin;
+            return this;
+        }
+
+        /**
+         * counterparty — контрагент; individual — физическое лицо (подотчётник, работник), имя тогда
+         * «Физическое лицо не найдено в 1С», если его нет. Нет — своя организация
+         *
+         * @param kind the value; null leaves the property out
+         * @return this builder
+         */
+        public Builder kind(ProposalPartyKind kind) {
+            this.kind = kind;
             return this;
         }
 
@@ -205,6 +236,7 @@ public final class ProposalParty {
         public ProposalParty build() {
             ProposalParty built = new ProposalParty(
                 bin,
+                kind,
                 Internal.required(name, "name"),
                 Internal.required(ref, "ref"));
             built.additionalProperties.putAll(additionalProperties);
